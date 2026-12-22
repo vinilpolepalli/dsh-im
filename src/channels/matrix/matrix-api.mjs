@@ -57,9 +57,10 @@ export function isMatrixUserId(value) {
     && /^@[-.=_+/A-Za-z0-9]+:[-.A-Za-z0-9]+(?::\d{1,5})?$/u.test(value);
 }
 
+// Room version 12 ids carry no server name; aliases always do.
 export function isMatrixRoomId(value) {
   return typeof value === 'string'
-    && /^[!#][^:\s]+:[A-Za-z0-9.-]+(?::\d{1,5})?$/u.test(value);
+    && /^(?:![^:\s]+(?::[A-Za-z0-9.-]+(?::\d{1,5})?)?|#[^:\s]+:[A-Za-z0-9.-]+(?::\d{1,5})?)$/u.test(value);
 }
 
 export function isMatrixEventId(value) {
@@ -294,14 +295,14 @@ export class MatrixApi {
   async joinRoom(roomId, options = {}) {
     if (!isMatrixRoomId(roomId)) throw new TypeError('Matrix room id is invalid');
     return await this.#request('join', {
-      path: `/join/${encodeURIComponent(roomId)}`, method: 'POST', signal: options.signal,
+      path: `/join/${encodeURIComponent(roomId)}`, method: 'POST', body: {}, signal: options.signal,
     });
   }
 
   async leaveRoom(roomId, options = {}) {
     if (!isMatrixRoomId(roomId)) throw new TypeError('Matrix room id is invalid');
     return await this.#request('leave', {
-      path: `/leave/${encodeURIComponent(roomId)}`, method: 'POST', signal: options.signal,
+      path: `/leave/${encodeURIComponent(roomId)}`, method: 'POST', body: {}, signal: options.signal,
     });
   }
 

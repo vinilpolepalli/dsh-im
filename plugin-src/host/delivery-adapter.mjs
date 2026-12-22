@@ -155,7 +155,7 @@ function normalizeRoute(channel, kind, route) {
       if (kind === 'dm' && !/^@[^:\s]+:[^\s:]+(?::\d{1,5})?$/u.test(normalized.userId)) {
         throw invalidTarget('route.userId must be a Matrix user id');
       }
-      if (kind !== 'dm' && !/^[!][^:$\s]+:[^\s:$]+(?::\d{1,5})?$/.test(normalized.roomId)) {
+      if (kind !== 'dm' && !/^[!][^:$\s]+(?::[^\s:$]+(?::\d{1,5})?)?$/.test(normalized.roomId)) {
         throw invalidTarget('route.roomId must be a Matrix room id');
       }
       if (kind === 'thread' && !/^\$[^\s]+/.test(normalized.threadId)) {

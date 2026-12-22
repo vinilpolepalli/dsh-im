@@ -55,7 +55,9 @@ test('address validators accept the protocol forms and reject the rest', () => {
   ok(isMatrixUserId('@bot:example.org') && isMatrixUserId('@bot:example.org:8448'));
   ok(!isMatrixUserId('bot:example.org') && !isMatrixUserId('@bot@x:y.org'));
   ok(isMatrixRoomId('!abc:example.org') && isMatrixRoomId('#alias:example.org'));
+  ok(isMatrixRoomId('!Qxhh1aZtevzIhzVyZnGS4WfNaUnidKXdWt7gy71YiJ0'), 'room ids may omit the server name');
   ok(!isMatrixRoomId('abc:example.org'));
+  ok(!isMatrixRoomId('#alias') && !isMatrixRoomId('!') && !isMatrixRoomId('!abc:'));
   ok(isMatrixEventId('$abc:example.org') && isMatrixEventId('$abc'));
   ok(!isMatrixEventId('abc'));
   const mediaUrl = mxcToMatrixMediaUrl(HOME, 'mxc://media.example.org/ABCDEF');
@@ -63,6 +65,16 @@ test('address validators accept the protocol forms and reject the rest', () => {
     'https://matrix.example.org/_matrix/media/v1/download/media.example.org/ABCDEF');
   deepStrictEqual(mxcToMatrixMediaUrl(HOME, 'https://example.org/x.png'), null);
   deepStrictEqual(mxcToMatrixMediaUrl('not-a-url', 'mxc://a/b'), null);
+});
+
+test('join and leave send a JSON body for rooms without a server name', async () => {
+  const { api, calls } = apiWith(() => jsonResponse({}));
+  await api.joinRoom('!Qxhh1aZtevzIhzVyZnGS4WfNaUnidKXdWt7gy71YiJ0');
+  await api.leaveRoom('!Qxhh1aZtevzIhzVyZnGS4WfNaUnidKXdWt7gy71YiJ0');
+  deepStrictEqual(calls.map(({ url, method, body }) => [new URL(url).pathname, method, body]), [
+    ['/_matrix/client/v3/join/!Qxhh1aZtevzIhzVyZnGS4WfNaUnidKXdWt7gy71YiJ0', 'POST', '{}'],
+    ['/_matrix/client/v3/leave/!Qxhh1aZtevzIhzVyZnGS4WfNaUnidKXdWt7gy71YiJ0', 'POST', '{}'],
+  ]);
 });
 
 test('authenticated calls carry the bearer, the user agent and typed failures', async () => {

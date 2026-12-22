@@ -489,6 +489,23 @@ test('invites honor the access policy, decline dead rooms permanently and respec
     await joined.stop();
   }
 
+  const bareRoomId = '!Qxhh1aZtevzIhzVyZnGS4WfNaUnidKXdWt7gy71YiJ0';
+  const bare = await createContext({
+    accessPolicy: allowlisted,
+    apiOptions: {
+      initial: {
+        next_batch: 'b0',
+        rooms: { invite: { [bareRoomId]: inviteState('@owner:example.org')['!inv:example.org'] } },
+      },
+    },
+  });
+  try {
+    await bare.runtime.start();
+    await eventually(() => bare.fake.calls.some((call) => call.op === 'join' && call.roomId === bareRoomId));
+  } finally {
+    await bare.stop();
+  }
+
   const dead = await createContext({
     accessPolicy: allowlisted,
     apiOptions: {

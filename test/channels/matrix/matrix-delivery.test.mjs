@@ -27,6 +27,19 @@ test('matrix conversation keys yield stable delivery routes in both directions',
   deepStrictEqual(deliverySuggestionFromConversationKey('matrix', 'room:not-a-room'), null);
 });
 
+test('matrix rooms without a server name are valid delivery targets', () => {
+  const roomId = '!Qxhh1aZtevzIhzVyZnGS4WfNaUnidKXdWt7gy71YiJ0';
+  const room = deliverySuggestionFromConversationKey('matrix', `room:${roomId}`);
+  const thread = deliverySuggestionFromConversationKey('matrix', `room:${roomId}$$thread1`);
+  deepStrictEqual(room, { kind: 'room', route: { roomId } });
+  deepStrictEqual(thread, { kind: 'thread', route: { roomId, threadId: '$thread1' } });
+  for (const target of [room, thread]) {
+    deepStrictEqual(normalizeDeliveryTarget('matrix', { targetId: 'ops', name: 'Ops', ...target }).route,
+      target.route);
+  }
+  deepStrictEqual(deliverySuggestionFromConversationKey('matrix', 'room:#alias'), null);
+});
+
 test('private delivery helpers keep dm keys and reject room keys', () => {
   deepStrictEqual(privateDeliverySuggestionFromConversationKey('matrix', 'dm:@u:example.org'),
     { kind: 'dm', route: { userId: '@u:example.org' } });
